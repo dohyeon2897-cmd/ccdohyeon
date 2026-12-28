@@ -34,8 +34,8 @@
 .player-slot{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#eee}
 .player-slot.is-mini{overflow:visible}
 .player-slot.is-mini::before{content:"";position:absolute;inset:0;border-radius:10px;background:var(--poster) center/cover;opacity:.35}
-.mini-bar{position:fixed;z-index:9;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:158px;padding:12px var(--pad) 12px calc(var(--pad) + 89px);background:#fff;border-bottom:1px solid var(--ink)}
-.is-mini>.player{position:fixed;z-index:10;top:12px;left:max(var(--pad),calc(50vw - 260px + var(--pad)));width:75px;height:133px;border-radius:6px}
+.mini-bar{position:fixed;z-index:9;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:212px;padding:12px var(--pad) 12px calc(var(--pad) + 120px);background:#fff;border-bottom:1px solid var(--ink)}
+.is-mini>.player{position:fixed;z-index:10;top:12px;left:max(var(--pad),calc(50vw - 260px + var(--pad)));width:106px;height:188px;border-radius:8px}
 .is-mini .video-play-action{width:34px;height:34px;font-size:13px;padding:0 0 0 2px}
 .is-mini .video-load-status{padding:4px 6px;font-size:10px;max-width:70px}
 .mini-info{height:100%;display:flex;flex-direction:column;justify-content:center;min-width:0}
@@ -47,3 +47,28 @@
 .mini-buy{background:var(--ink);color:#fff}
 .mini-big{background:#fff;color:var(--ink);border-color:var(--line);font-weight:500}
 .mini-bar a:focus-visible,.mini-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 2번: 위에 고정 */
+.player.is-split,.player.is-stage{aspect-ratio:auto;width:auto;margin:0 calc(var(--pad)*-1);border-radius:0;background:#1a1816}
+.player.is-split{position:sticky;top:0;z-index:8;height:54vh;height:54svh}
+.player.is-split::before,.player.is-stage::before{content:"";position:absolute;inset:-30px;background:var(--poster) center/cover;filter:blur(22px) brightness(.72)}
+.player.is-split video,.player.is-stage video{background:transparent}
+.detail:has(.is-split) .detail-nav,.detail:has(.is-stage) .detail-nav{margin-bottom:0}
+/* 3번: 카드 넘기기 */
+.player.is-stage{height:calc(100vh - 210px);height:calc(100svh - 210px);min-height:300px}
+.card-rail-wrap{margin:0 calc(var(--pad)*-1);background:#fff;border-bottom:1px solid var(--line)}
+.is-pinned+.card-rail-wrap{position:sticky;top:min(56.25vw,292.5px);z-index:7}
+.card-rail{display:flex;gap:10px;position:relative;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 8%;scrollbar-width:none}
+.card-rail::-webkit-scrollbar{display:none}
+.rail-card{flex:0 0 100%;scroll-snap-align:center;display:flex;align-items:center;gap:10px;height:112px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:#fff;transition:border-color .2s}
+.rail-card[data-current=true]{border-color:var(--ink)}
+.rail-go{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.rail-time{font-size:12px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.4px}
+.rail-card .mini-buy{flex:none}
+.rail-soon{flex:none;font-size:12px;color:var(--muted)}
+.rail-go:focus-visible,.card-rail:focus-visible{outline:2px solid var(--accent);outline-offset:-3px}
+/* 시험용 전환 버튼 */
+.mode-switch{justify-self:end;display:flex;gap:2px}
+.mode-switch button{width:32px;height:36px;padding:0;border:0;border-bottom:2px solid transparent;background:none;color:#767676;font-size:14px;cursor:pointer}
+.mode-switch button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--ink)}
