@@ -44,91 +44,6 @@
   const data = window.CONTENT;
   const url = (platform, post) => '?' + new URLSearchParams(post ? {platform,post} : {platform});
   let disposePlayer = ()=>{};
-  // 시험 중: ?player=mini | split | cards 로 들어온 사람에게만 켜진다. ?player=off 로 끈다.
-  const PLAYER_MODES=['mini','split','cards'];
-  let playerMode='';
-  try{
-    const asked=new URLSearchParams(location.search).get('player');
-    if(asked==='off')sessionStorage.removeItem('player');
-    else if(PLAYER_MODES.includes(asked))sessionStorage.setItem('player',asked);
-    playerMode=sessionStorage.getItem('player')||'';
-    if(!PLAYER_MODES.includes(playerMode))playerMode='';
-  }catch{}
-  function modeSwitch(){
-    const box=document.createElement('div');box.className='mode-switch';box.setAttribute('role','group');box.setAttribute('aria-label','시험용 화면 바꾸기');
-    PLAYER_MODES.forEach((mode,i)=>{
-      const b=document.createElement('button');b.type='button';b.textContent=String(i+1);b.setAttribute('aria-pressed',String(mode===playerMode));
-      b.addEventListener('click',()=>{playerMode=mode;try{sessionStorage.setItem('player',mode);}catch{} render();scrollTo(0,0);});
-      box.append(b);
-    });
-    return box;
-  }
-  // 영상 바로 아래에서 옆으로 넘기는 제품 카드. 넘기면 그 장면으로 이동하고, 영상이 진행되면 카드도 따라간다.
-  function makeCards(node,products,seek){
-    const wrap=document.createElement('section');wrap.className='card-rail-wrap';wrap.setAttribute('aria-label','영상 속 제품 정보');
-    const rail=document.createElement('div');rail.className='card-rail';rail.tabIndex=0;
-    let current=-1,timer=0,hold=0;
-    const cards=products.map((product,i)=>{
-      const card=document.createElement('article');card.className='rail-card';
-      const go=document.createElement('button');go.type='button';go.className='rail-go';
-      const time=document.createElement('span');time.className='rail-time';time.textContent=(i+1)+'/'+products.length+' · '+fmt(product.start)+(product.brand?' · '+product.brand:'');
-      const name=document.createElement('span');name.className='rail-name';name.textContent=product.name||product.brand||'상품명';
-      go.append(time,name);go.addEventListener('click',()=>choose(i));card.append(go);
-      if(product.url){const buy=document.createElement('a');buy.className='mini-buy';buy.href=product.url;buy.target='_blank';buy.rel='noopener noreferrer sponsored';buy.textContent='구매하기';buy.setAttribute('aria-label',(product.name||'상품')+' 구매 링크');card.append(buy);}
-      else{const soon=document.createElement('span');soon.className='rail-soon';soon.textContent=product.note||'링크 준비 중';card.append(soon);}
-      rail.append(card);return card;
-    });
-    function mark(i){current=i;cards.forEach((c,n)=>{c.dataset.current=String(n===i);});}
-    function slide(i){rail.scrollTo({left:cards[i].offsetLeft-(rail.clientWidth-cards[i].offsetWidth)/2,behavior:'smooth'});}
-    function choose(i){mark(i);hold=Date.now()+2500;slide(i);seek(products[i].start);}
-    function nearest(){const mid=rail.scrollLeft+rail.clientWidth/2;let best=0,gap=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<gap){gap=d;best=i;}});return best;}
-    let touched=false;
-    ['pointerdown','touchstart','wheel','keydown'].forEach(t=>rail.addEventListener(t,()=>{touched=true;},{passive:true}));
-    rail.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(()=>{
-      if(!touched)return;touched=false;const i=nearest();
-      if(i!==current){mark(i);hold=Date.now()+2500;seek(products[i].start);}
-    },160);},{passive:true});
-    wrap.append(rail);node.after(wrap);
-    return {sync(time){
-      const i=products.findIndex(p=>time>=p.start&&time<p.end);
-      if(i===current){hold=0;return;}
-      if(i<0||touched||Date.now()<hold)return;
-      mark(i);slide(i);
-    },dispose(){clearTimeout(timer);}};
-  }
-  // 세로 영상: 아래로 내리면 위쪽 바에 작은 영상 + 지금 나오는 제품을 보여준다.
-  function makeMiniBar(node,post){
-    const slot=document.createElement('div');slot.className='player-slot';
-    if(post.thumbnail)slot.style.setProperty('--poster','url("'+new URL(post.thumbnail,location.href).href+'")');
-    node.before(slot);slot.append(node);
-    const bar=document.createElement('div');bar.className='mini-bar';bar.hidden=true;
-    const info=document.createElement('div');info.className='mini-info';
-    const label=document.createElement('p');label.className='mini-label';
-    const name=document.createElement('p');name.className='mini-name';
-    const actions=document.createElement('div');actions.className='mini-actions';
-    const buy=document.createElement('a');buy.className='mini-buy';buy.target='_blank';buy.rel='noopener noreferrer sponsored';buy.textContent='구매하기';
-    const big=document.createElement('button');big.type='button';big.className='mini-big';big.textContent='크게 보기';
-    big.addEventListener('click',()=>slot.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'}));
-    actions.append(buy,big);info.append(label,name,actions);bar.append(info);slot.append(bar);
-    let mini=false,shown;
-    function show(product){
-      if(product===shown)return;shown=product;
-      label.textContent=product?[fmt(product.start)+' ~ '+fmt(product.end),product.brand].filter(Boolean).join(' · '):'영상 속 제품';
-      name.textContent=product?product.name:'시간을 누르면 여기서 바로 보여요';
-      buy.hidden=!product?.url;if(product?.url)buy.href=product.url;
-    }
-    const video=node.querySelector('video');
-    function update(){
-      const next=slot.getBoundingClientRect().bottom<Math.min(300,innerHeight*.42);
-      if(next===mini)return;mini=next;
-      slot.classList.toggle('is-mini',mini);bar.hidden=!mini;
-      if(video)video.controls=!mini&&video.readyState>0;
-    }
-    video?.addEventListener('loadedmetadata',()=>{if(mini)video.controls=false;});
-    video?.addEventListener('click',e=>{if(!mini)return;e.preventDefault();video.paused?video.play().catch(()=>{}):video.pause();});
-    show(null);addEventListener('scroll',update,{passive:true});addEventListener('resize',update);update();
-    return {show,dispose(){removeEventListener('scroll',update);removeEventListener('resize',update);}};
-  }
   let ytLoader;
   function fmt(sec) {
     return String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(Math.floor(sec%60)).padStart(2,'0');
@@ -403,31 +318,17 @@
     const entries=(post.products || []).filter(p=>p.name||p.brand);
     const extras=(post.extraProducts||[]).filter(p=>p.name||p.brand);
     let rows=[];
-    let miniBar=null,cardRail=null;
     const syncProducts=time=>{
       if(!Number.isFinite(time))return;
-      cardRail?.sync(time);
-      miniBar?.show(rows.find(({product})=>time>=product.start&&time<product.end)?.product||null);
       for(const entry of rows){const active=time>=entry.product.start&&time<entry.product.end;entry.row.dataset.current=String(active);entry.button.setAttribute('aria-pressed',String(active));}
     };
     const adapter=post.isInstagram&&!post.videoSrc?makeInstagramEmbed(playerNode,post):makePlayer(playerNode,platform,post,syncProducts,msg=>{errorStatus.textContent=msg;errorStatus.hidden=!msg;});
     disposePlayer=adapter.dispose;
-    const canFollow=Boolean(playerMode&&adapter.seek&&hasTimed);
-    const wide=platform==='youtube';
-    const cardMode=canFollow&&playerMode==='cards';
-    const pinned=(canFollow&&(playerMode==='split'||(wide&&playerMode==='mini')))||cardMode;
-    if(playerMode)nav.lastChild.replaceWith(modeSwitch());
+    // 제품 목록을 보는 동안 영상을 화면 위에 고정한다.
+    const pinned=Boolean(adapter.seek&&hasTimed);
     if(pinned){
-      playerNode.classList.add(wide?'is-pinned':cardMode?'is-stage':'is-split');
-      if(!wide&&post.thumbnail)playerNode.style.setProperty('--poster','url("'+new URL(post.thumbnail,location.href).href+'")');
-    }
-    if(cardMode){
-      cardRail=makeCards(playerNode,entries.filter(p=>Number.isFinite(p.start)),time=>{errorStatus.hidden=true;adapter.seek(time);});
-      hint.textContent='카드를 옆으로 넘기면 영상이 해당 장면으로 이동해요.';
-      disposePlayer=()=>{cardRail.dispose();adapter.dispose();};
-    }else if(canFollow&&playerMode==='mini'&&!wide){
-      miniBar=makeMiniBar(playerNode,post);
-      disposePlayer=()=>{miniBar.dispose();adapter.dispose();};
+      playerNode.classList.add(platform==='youtube'?'is-pinned':'is-split');
+      if(post.thumbnail)playerNode.style.setProperty('--poster','url("'+new URL(post.thumbnail,location.href).href+'")');
     }
     if(post.type==='p'&&!entries.length)list.hidden=true;
     if(!entries.length&&!extras.length){const empty=document.createElement('p');empty.className='empty-product';empty.textContent='제품 정보는 등록 후 제공됩니다.';list.append(empty);}
@@ -440,7 +341,7 @@
           errorStatus.hidden=true;
           adapter.seek(product.start);syncProducts(product.start);
           feedback.textContent=fmt(product.start)+' 재생 위치로 이동합니다.';
-          if(!pinned&&!miniBar)playerNode.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+          if(!pinned)playerNode.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
         });
         row.append(button);rows.push({product,row,button});
       }else row.classList.add('no-time');
@@ -453,8 +354,7 @@
       }else{const pending=document.createElement('span');pending.className='purchase unavailable';pending.textContent=product.note||'구매 링크 등록 예정';row.append(pending);}
       container.append(row);
     }
-    (cardMode?entries.filter(p=>!Number.isFinite(p.start)):entries).forEach(product=>addProduct(product,list));
-    if(cardMode&&!list.childElementCount&&!extras.length)list.hidden=true;
+    entries.forEach(product=>addProduct(product,list));
     if(extras.length){
       const extraHeading=document.createElement('h2');extraHeading.className='extra-heading';extraHeading.textContent='함께 코디한 제품';
       list.append(extraHeading);
