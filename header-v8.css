@@ -36,3 +36,16 @@
 .detail:has(.is-pinned) .detail-nav,.detail:has(.is-split) .detail-nav{margin-bottom:0}
 /* 가로로 눕힌 휴대폰에서는 화면을 다 가리므로 고정하지 않는다 */
 @media(max-height:460px){.player.is-pinned,.player.is-split{position:relative}}
+
+/* 제품 사진 */
+.product.has-photo{grid-template-columns:76px minmax(0,1fr) auto;grid-template-rows:auto 1fr;gap:7px 12px;padding:14px 0}
+.product-photo{grid-column:1;grid-row:1/3;display:block;width:76px;height:95px;border-radius:6px;overflow:hidden;background:#f4f3f1;text-decoration:none}
+.product-photo img{display:block;width:100%;height:100%;object-fit:cover}
+.product-photo.is-empty{display:grid;place-items:center;color:#c9c5c0;font:500 20px "Bodoni Moda",Georgia,serif}
+.has-photo .timestamp{grid-column:2/4;min-height:32px;padding:5px 10px;font-size:13px}
+.has-photo .product-copy{grid-column:2;align-self:center}
+.has-photo .purchase{grid-column:3;align-self:center}
+.has-photo.no-time{grid-template-rows:1fr}
+.has-photo.no-time .product-photo{grid-row:1}
+.product.has-photo .product-name{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+@media(max-width:340px){.product.has-photo{grid-template-columns:64px minmax(0,1fr)}.product-photo{width:64px;height:80px}.has-photo .timestamp{grid-column:2}.has-photo .purchase{grid-column:2;justify-self:start}}

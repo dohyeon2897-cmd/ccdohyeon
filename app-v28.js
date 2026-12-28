@@ -332,8 +332,19 @@
     }
     if(post.type==='p'&&!entries.length)list.hidden=true;
     if(!entries.length&&!extras.length){const empty=document.createElement('p');empty.className='empty-product';empty.textContent='제품 정보는 등록 후 제공됩니다.';list.append(empty);}
+    const photos=window.PRODUCT_PHOTOS||{};
+    const photoOf=product=>photos[product.url||product.name];
+    const showPhotos=[...entries,...extras].some(photoOf);
     function addProduct(product,container){
       const row=document.createElement('article');row.className='product';
+      if(showPhotos){
+        row.classList.add('has-photo');
+        const src=photoOf(product),box=document.createElement(product.url?'a':'span');box.className='product-photo';
+        if(product.url){box.href=product.url;box.target='_blank';box.rel='noopener noreferrer sponsored';box.tabIndex=-1;box.setAttribute('aria-hidden','true');}
+        if(src){const img=document.createElement('img');img.src=src;img.alt='';img.width=76;img.height=95;img.loading='lazy';img.decoding='async';box.append(img);}
+        else{box.classList.add('is-empty');box.textContent='cc.';}
+        row.append(box);
+      }
       const timed=Number.isFinite(product.start)&&Number.isFinite(product.end)&&product.end>product.start;
       if(timed){
         const button=document.createElement('button');button.type='button';button.className='timestamp';button.textContent=fmt(product.start)+' ~ '+fmt(product.end);button.setAttribute('aria-label',fmt(product.start)+'부터 '+fmt(product.end)+'까지 영상 구간 재생');button.setAttribute('aria-pressed','false');button.disabled=!adapter.seek;
