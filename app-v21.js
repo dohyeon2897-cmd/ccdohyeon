@@ -21,20 +21,18 @@
     icon.setAttribute('aria-hidden','true');
     a.append(img,icon);return a;
   }
-  function renderInstagramEmbed(post){
-    masthead.hidden=true;home.hidden=true;detail.hidden=false;
-    document.title=post.title+' | dohyeon.zip';
-    const nav=document.createElement('div');nav.className='detail-nav';
-    const back=document.createElement('a');back.className='back';back.href=url('instagram');back.textContent='←';back.setAttribute('aria-label','인스타그램 그리드로 돌아가기');nav.append(back);
-    const logo=document.createElement('a');logo.className='detail-brand';logo.href='./';logo.setAttribute('aria-label','dohyeon.zip 홈');
-    logo.append(document.createTextNode('dohyeon'));const dot=document.createElement('span');dot.className='brand-dot';dot.textContent='.';logo.append(dot,document.createTextNode('zip'));nav.append(logo);
-    const intro=document.createElement('div');intro.className='ig-embed-intro';
-    const heading=document.createElement('h1');heading.className='ig-embed-title';heading.textContent=post.title;
-    const original=document.createElement('a');original.className='watch-original';original.href=instagramPostUrl(post);original.target='_blank';original.rel='noopener noreferrer';original.textContent='Instagram에서 보기';
-    intro.append(heading,original);
-    const iframe=document.createElement('iframe');iframe.className='ig-embed-frame'+(post.type==='p'?' photo':'');iframe.src=instagramPostUrl(post)+'embed/';iframe.title=post.title+' · Instagram';iframe.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';iframe.allowFullscreen=true;iframe.setAttribute('scrolling','yes');
-    detail.replaceChildren(nav,intro,iframe);
-    disposePlayer=()=>{iframe.remove();};
+  function instagramDetail(post){
+    return {...post,demo:false,isInstagram:true,thumbnail:'./media/instagram/'+post.id+'.webp',videoUrl:instagramPostUrl(post)};
+  }
+  function makeInstagramEmbed(node,post){
+    node.className='ig-embed';
+    const iframe=document.createElement('iframe');
+    iframe.className='ig-embed-frame'+(post.type==='p'?' photo':'');
+    iframe.src=instagramPostUrl(post)+'embed/';iframe.title=post.title+' · Instagram';
+    iframe.allow='autoplay; fullscreen; encrypted-media; picture-in-picture';iframe.allowFullscreen=true;
+    iframe.setAttribute('scrolling','yes');
+    node.append(iframe);
+    return {seek:null,dispose:()=>iframe.remove()};
   }
   const detail = document.getElementById('detail');
   const masthead = document.querySelector('.masthead');
@@ -269,13 +267,12 @@
     const params=new URLSearchParams(location.search);
     const platform=platforms.includes(params.get('platform'))?params.get('platform'):'instagram';
     const posts=platform==='tiktok'?data[platform].filter(x=>!x.demo):data[platform];
-    const post=posts.find(x=>x.id===params.get('post'));
     const reel=platform==='instagram'?instagramPosts.find(x=>x.id===params.get('reel')):null;
+    const post=reel?instagramDetail(reel):posts.find(x=>x.id===params.get('post'));
     tabs.forEach(t=>{
       const active=t.dataset.platform===platform;
       t.setAttribute('aria-selected',String(active));t.tabIndex=active?0:-1;
     });
-    if(reel){renderInstagramEmbed(reel);return;}
     if(!post){
       masthead.hidden=false;detail.hidden=true;home.hidden=false;
       feed.className='feed '+platform;
@@ -284,11 +281,9 @@
       instagramGrid.hidden=platform!=='instagram';
       document.getElementById('youtube-profile').hidden=platform!=='youtube';
       document.getElementById('tiktok-profile').hidden=platform!=='tiktok';
-      feed.replaceChildren(...posts.map(item=>tile(item,platform)));
+      feed.replaceChildren(...(platform==='instagram'?[]:posts.map(item=>tile(item,platform))));
       if(platform==='instagram'){
         if(!instagramGrid.childElementCount)instagramGrid.replaceChildren(...instagramPosts.map(instagramGridTile));
-        const heading=document.createElement('h2');heading.className='product-feed-heading';heading.textContent='영상 속 제품 정보';
-        feed.prepend(heading);
       }
       document.title='dohyeon.zip';return;
     }
@@ -307,9 +302,9 @@
     hint.textContent=hasTimed?'시간을 누르면 영상이 해당 장면으로 이동해요.':'';
     hint.hidden=!hasTimed;
     intro.append(title,hint);
-    if((platform==='youtube'||platform==='tiktok')&&!post.demo&&post.videoUrl){
+    if(!post.demo&&post.videoUrl){
       const original=document.createElement('a');original.className='watch-original';original.href=post.videoUrl;
-      original.target='_blank';original.rel='noopener noreferrer';original.textContent=platform==='tiktok'?'TikTok에서 보기':'YouTube에서 보기';
+      original.target='_blank';original.rel='noopener noreferrer';original.textContent={instagram:'Instagram',youtube:'YouTube',tiktok:'TikTok'}[platform]+'에서 보기';
       intro.append(original);
     }
     const feedback=document.createElement('p');feedback.className='sr-only';feedback.setAttribute('role','status');
@@ -323,8 +318,9 @@
       if(!Number.isFinite(time))return;
       for(const entry of rows){const active=time>=entry.product.start&&time<entry.product.end;entry.row.dataset.current=String(active);entry.button.setAttribute('aria-pressed',String(active));}
     };
-    const adapter=makePlayer(playerNode,platform,post,syncProducts,msg=>{errorStatus.textContent=msg;errorStatus.hidden=!msg;});
+    const adapter=post.isInstagram&&!post.videoSrc?makeInstagramEmbed(playerNode,post):makePlayer(playerNode,platform,post,syncProducts,msg=>{errorStatus.textContent=msg;errorStatus.hidden=!msg;});
     disposePlayer=adapter.dispose;
+    if(post.type==='p'&&!entries.length)list.hidden=true;
     if(!entries.length&&!extras.length){const empty=document.createElement('p');empty.className='empty-product';empty.textContent='제품 정보는 등록 후 제공됩니다.';list.append(empty);}
     function addProduct(product,container){
       const row=document.createElement('article');row.className='product';
@@ -345,7 +341,7 @@
       row.append(copy);
       if(product.url){
         const purchase=document.createElement('a');purchase.className='purchase';purchase.href=product.url;purchase.target='_blank';purchase.rel='noopener noreferrer sponsored';purchase.textContent='구매하기';purchase.setAttribute('aria-label',(product.name||product.brand||'상품')+' 구매 링크');row.append(purchase);
-      }else{const pending=document.createElement('span');pending.className='purchase unavailable';pending.textContent='구매 링크 등록 예정';row.append(pending);}
+      }else{const pending=document.createElement('span');pending.className='purchase unavailable';pending.textContent=product.note||'구매 링크 등록 예정';row.append(pending);}
       container.append(row);
     }
     entries.forEach(product=>addProduct(product,list));
