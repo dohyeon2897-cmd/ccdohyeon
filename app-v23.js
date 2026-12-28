@@ -285,14 +285,14 @@
       if(platform==='instagram'){
         if(!instagramGrid.childElementCount)instagramGrid.replaceChildren(...instagramPosts.map(instagramGridTile));
       }
-      document.title='dohyeon.zip';return;
+      document.title='cc.dohyeon';return;
     }
     masthead.hidden=true;home.hidden=true;detail.hidden=false;
-    document.title=post.title+' | dohyeon.zip';
+    document.title=post.title+' | cc.dohyeon';
     const nav=document.createElement('div');nav.className='detail-nav';
     const back=document.createElement('a');back.className='back';back.href=url(platform);back.textContent='←';back.setAttribute('aria-label','목록으로 돌아가기');nav.append(back);
-    const logo=document.createElement('a');logo.className='detail-brand';logo.href='./';logo.setAttribute('aria-label','dohyeon.zip 홈');
-    logo.append(document.createTextNode('dohyeon'));const dot=document.createElement('span');dot.className='brand-dot';dot.textContent='.';logo.append(dot,document.createTextNode('zip'));nav.append(logo);
+    const logo=document.createElement('a');logo.className='detail-brand';logo.href='./';logo.setAttribute('aria-label','cc.dohyeon 홈');
+    logo.append(document.createTextNode('cc'));const dot=document.createElement('span');dot.className='brand-dot';dot.textContent='.';logo.append(dot,document.createTextNode('dohyeon'));nav.append(logo);
     const badge=document.createElement('span');badge.className='demo-badge';badge.textContent=post.demo?'테스트 영상':'';nav.append(badge);
     const title=document.createElement('h1');title.textContent=post.title;
     const playerNode=document.createElement('div');playerNode.className='player '+platform;

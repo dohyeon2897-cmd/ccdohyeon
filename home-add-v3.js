@@ -9,7 +9,8 @@
   // 카카오톡에서 넘어온 경우(?add=1): 기다리지 않고 바로 추가 방법을 보여준다.
   const params=new URLSearchParams(location.search),arrived=params.get('add')==='1';
   if(arrived){params.delete('add');const q=params.toString();history.replaceState(history.state,'',location.pathname+(q?'?'+q:''));}
-  try{if(!arrived&&Number(localStorage.getItem(KEY))>Date.now())return;}catch{}
+  let snoozed=false;
+  try{snoozed=!arrived&&Number(localStorage.getItem(KEY))>Date.now();}catch{}
   const kakao=/KAKAOTALK/i.test(ua);
   const inApp=kakao||/Instagram|FBAN|FBAV|Threads|Barcelona|NAVER\(inapp|Line\/|TikTok|musical_ly|BytedanceWebview|; wv\)/i.test(ua);
   const browser=ios?'Safari':'브라우저';
@@ -43,11 +44,15 @@
   function show(){
     bar=el('aside','ha-bar');bar.setAttribute('aria-label','홈 화면에 추가 안내');
     const img=el('img');img.src='./icons/icon-192.png';img.alt='';
-    const copy=el('div','ha-copy','<strong>dohyeon.zip 바로가기</strong>'+(kakao?browser+'에서 열면 추가할 수 있어요':'홈 화면에서 옷 정보를 바로 보세요'));
+    const copy=el('div','ha-copy','<strong>cc.dohyeon 바로가기</strong>'+(kakao?browser+'에서 열면 추가할 수 있어요':'홈 화면에서 옷 정보를 바로 보세요'));
     const add=el('button','ha-go');add.type='button';add.textContent=kakao?'열기':'추가';add.setAttribute('aria-label',kakao?browser+'에서 열기':'홈 화면에 추가');add.addEventListener('click',go);
     const x=el('button','ha-x','×');x.type='button';x.setAttribute('aria-label','닫기');x.addEventListener('click',()=>snooze(DAYS));
     bar.append(img,copy,add,x);document.body.append(bar);
   }
+  // 닫은 뒤에도 다시 찾을 수 있도록 페이지 맨 아래에 항상 두는 버튼.
+  const link=el('button','ha-link','홈 화면에 추가');link.type='button';link.addEventListener('click',go);
+  document.getElementById('home').append(link);
+  if(snoozed)return;
   if(arrived&&!inApp){show();if(ios)sheet();}
   else setTimeout(show,5000);
 })();

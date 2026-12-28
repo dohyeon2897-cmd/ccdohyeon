@@ -10,12 +10,13 @@
 .contact{display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;color:var(--ink);text-decoration:none;font-size:14px}
 .contact:hover{text-decoration:underline;text-underline-offset:4px}
 .contact:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.tabs{display:flex;justify-content:flex-start;gap:4px;padding:16px 0 14px;margin:0 0 6px -12px}
-.tabs button{height:44px;padding:0 12px;border:0;border-radius:0;background:none;color:#767676;font-size:13px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.tabs{display:flex;justify-content:center;gap:4px;padding:16px 0 14px;margin:0 0 6px}
+.tabs button{height:44px;gap:6px;padding:0 10px;border:0;border-radius:0;background:none;color:#767676;font-size:13px;font-weight:500;letter-spacing:.3px;text-transform:uppercase}
 .tabs button[aria-selected=true]{background:none;color:var(--ink);font-weight:700}
 .tabs button:not([aria-selected=true]):hover{background:none;color:#444}
-.tabs .platform-icon{display:none}
+.tabs .platform-icon{width:17px;height:17px;flex-basis:17px}
+.tabs button[aria-selected=true] .tiktok-icon{color:#161616}
 .page:has(.detail:not([hidden])){padding-top:0}
 .detail .detail-nav{height:58px;margin:0 calc(var(--pad)*-1) 16px;padding:0 var(--pad);border-bottom:1px solid var(--ink)}
 .detail .back,.detail .back:hover{border:0;background:none;justify-content:start}
-@media(max-width:340px){.brand{font-size:26px}.tabs button{padding:0 9px}}
+@media(max-width:340px){.brand{font-size:26px}.tabs{gap:0}.tabs button{padding:0 6px;gap:4px;font-size:12px}}
