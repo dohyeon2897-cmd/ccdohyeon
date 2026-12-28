@@ -70,13 +70,13 @@ window.INSTAGRAM_POSTS = [
   const whoau = no => 'https://whoau.elandmall.co.kr/i/item?itemNo='+no;
   // 브랜드와 제품명은 영상 속 제품 화면에 적힌 그대로.
   const knit = {
-    cardigan:{brand:'온즈',name:'레이스 브이넥 가디건',url:''},
+    cardigan:{brand:'온즈',name:'Asta cardigan (레이스 브이넥 가디건)',url:'https://zigzag.kr/catalog/products/173337821'},
     flag:{brand:'후아유',name:'USA 아메리칸 플래그 케이블 풀오버 (WHKAG4925F)',url:whoau('2608525141')},
     fur:{brand:'후아유',name:'퍼 오프숄더 풀오버 (WHKAG4V69F)',url:whoau('2610610769')},
     collar:{brand:'클라비스',name:'카라변형 풀오버 (CVKRG4V37Q)',url:clovis('2611650905')},
-    raglan:{brand:'클라비스',name:'래글런 니트 (CVKRG4V19Q)',url:'',note:'오프라인 매장 전용'},
+    raglan:{brand:'클라비스',name:'래글런 니트 (CVKRG4V39Q)',url:clovis('2611651900')},
     vneck:{brand:'클라비스',name:'V넥 레이어드 풀오버 (CVKRG4V38Q)',url:'https://brand.naver.com/clovis/products/13869438885'},
-    argyle:{brand:'',name:'네이비 아가일 카라 니트',url:''}
+    argyle:{brand:'클라비스',name:'아가일 카라 풀오버 (CVKRG4V16Q)',url:'https://www.elandmall.co.kr/i/item?itemNo=2611649184&lowerVendNo=LV16003596'}
   };
   const at = (start,end,product) => ({start,end,...product});
   const details = {
