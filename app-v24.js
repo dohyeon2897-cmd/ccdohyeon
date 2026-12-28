@@ -7,19 +7,23 @@
   const instagramGrid = document.getElementById('instagram-grid');
   const instagramPosts = window.INSTAGRAM_POSTS;
   function instagramPostUrl(post){return 'https://www.instagram.com/'+post.type+'/'+post.id+'/';}
-  function instagramGridTile(post){
+  // Instagram 과 TikTok 이 함께 쓰는 그리드 한 칸: 썸네일 + 제목
+  function gridTile({href,src,title,video}){
     const a=document.createElement('a');
-    a.className='ig-grid-tile';
-    a.href='?'+new URLSearchParams({platform:'instagram',reel:post.id});
-    a.setAttribute('aria-label',post.title+(post.type==='reel'?' 영상 재생':' 게시물 보기'));
-    const img=document.createElement('img');
-    img.src='./media/instagram/'+post.id+'.webp';
-    img.alt=post.title;
-    img.loading='lazy';img.decoding='async';
-    const icon=document.createElement('span');
-    icon.className='ig-type '+(post.type==='reel'?'video':'photo');
-    icon.setAttribute('aria-hidden','true');
-    a.append(img,icon);return a;
+    a.className='grid-item';a.href=href;
+    a.setAttribute('aria-label',title+(video?' 영상 재생':' 게시물 보기'));
+    const cover=document.createElement('span');cover.className='ig-grid-tile';
+    const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';img.decoding='async';
+    const icon=document.createElement('span');icon.className='ig-type '+(video?'video':'photo');icon.setAttribute('aria-hidden','true');
+    cover.append(img,icon);
+    const name=document.createElement('span');name.className='grid-title';name.textContent=title;
+    a.append(cover,name);return a;
+  }
+  function instagramGridTile(post){
+    return gridTile({href:'?'+new URLSearchParams({platform:'instagram',reel:post.id}),src:'./media/instagram/'+post.id+'.webp',title:post.title,video:post.type==='reel'});
+  }
+  function tiktokGridTile(post){
+    return gridTile({href:url('tiktok',post.id),src:post.thumbnail,title:post.title,video:true});
   }
   function instagramDetail(post){
     return {...post,demo:false,isInstagram:true,thumbnail:'./media/instagram/'+(post.videoSrc?'posters/':'')+post.id+'.webp',videoUrl:instagramPostUrl(post)};
@@ -275,13 +279,13 @@
     });
     if(!post){
       masthead.hidden=false;detail.hidden=true;home.hidden=false;
-      feed.className='feed '+platform;
+      feed.className=platform==='tiktok'?'instagram-grid':'feed '+platform;
       panel.setAttribute('aria-labelledby','tab-'+platform);
       instagramProfile.hidden=platform!=='instagram';
       instagramGrid.hidden=platform!=='instagram';
       document.getElementById('youtube-profile').hidden=platform!=='youtube';
       document.getElementById('tiktok-profile').hidden=platform!=='tiktok';
-      feed.replaceChildren(...(platform==='instagram'?[]:posts.map(item=>tile(item,platform))));
+      feed.replaceChildren(...(platform==='instagram'?[]:posts.map(item=>platform==='tiktok'?tiktokGridTile(item):tile(item,platform))));
       if(platform==='instagram'){
         if(!instagramGrid.childElementCount)instagramGrid.replaceChildren(...instagramPosts.map(instagramGridTile));
       }
