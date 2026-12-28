@@ -346,7 +346,8 @@
         row.append(box);
       }
       const timed=Number.isFinite(product.start)&&Number.isFinite(product.end)&&product.end>product.start;
-      if(timed){
+      if(timed&&product.sameLook)row.classList.add('no-time','same-look');
+      else if(timed){
         const button=document.createElement('button');button.type='button';button.className='timestamp';button.textContent=fmt(product.start)+' ~ '+fmt(product.end);button.setAttribute('aria-label',fmt(product.start)+'부터 '+fmt(product.end)+'까지 영상 구간 재생');button.setAttribute('aria-pressed','false');button.disabled=!adapter.seek;
         button.addEventListener('click',()=>{
           errorStatus.hidden=true;

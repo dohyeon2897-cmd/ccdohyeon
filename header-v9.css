@@ -49,3 +49,4 @@
 .has-photo.no-time .product-photo{grid-row:1}
 .product.has-photo .product-name{font-size:15px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 @media(max-width:340px){.product.has-photo{grid-template-columns:64px minmax(0,1fr)}.product-photo{width:64px;height:80px}.has-photo .timestamp{grid-column:2}.has-photo .purchase{grid-column:2;justify-self:start}}
+.product:has(+.same-look){border-bottom:0;padding-bottom:0}
