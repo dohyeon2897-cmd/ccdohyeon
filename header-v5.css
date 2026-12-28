@@ -27,3 +27,23 @@
 .grid-item:hover .ig-grid-tile img{transform:scale(1.02)}
 .grid-item:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .grid-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin-top:9px;font-size:14px;font-weight:500;line-height:1.45;letter-spacing:-.3px;word-break:keep-all;overflow-wrap:anywhere}
+
+/* 따라오는 플레이어 */
+.player.is-pinned{position:sticky;top:0;z-index:8;width:auto;margin:0 calc(var(--pad)*-1);border-radius:0}
+.detail:has(.is-pinned) .detail-nav{margin-bottom:0}
+.player-slot{position:relative;aspect-ratio:9/16;border-radius:10px;overflow:hidden;background:#eee}
+.player-slot.is-mini{overflow:visible}
+.player-slot.is-mini::before{content:"";position:absolute;inset:0;border-radius:10px;background:var(--poster) center/cover;opacity:.35}
+.mini-bar{position:fixed;z-index:9;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;height:158px;padding:12px var(--pad) 12px calc(var(--pad) + 89px);background:#fff;border-bottom:1px solid var(--ink)}
+.is-mini>.player{position:fixed;z-index:10;top:12px;left:max(var(--pad),calc(50vw - 260px + var(--pad)));width:75px;height:133px;border-radius:6px}
+.is-mini .video-play-action{width:34px;height:34px;font-size:13px;padding:0 0 0 2px}
+.is-mini .video-load-status{padding:4px 6px;font-size:10px;max-width:70px}
+.mini-info{height:100%;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.mini-info p{margin:0}
+.mini-label{font-size:12px;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums}
+.mini-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:15px;font-weight:600;line-height:1.4;letter-spacing:-.4px}
+.mini-actions{display:flex;gap:8px;margin-top:9px}
+.mini-buy,.mini-big{display:inline-flex;align-items:center;min-height:36px;padding:0 13px;border:1px solid var(--ink);border-radius:7px;font-size:13px;font-weight:600;text-decoration:none;cursor:pointer}
+.mini-buy{background:var(--ink);color:#fff}
+.mini-big{background:#fff;color:var(--ink);border-color:var(--line);font-weight:500}
+.mini-bar a:focus-visible,.mini-bar button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
