@@ -22,7 +22,7 @@
     a.append(img,icon);return a;
   }
   function instagramDetail(post){
-    return {...post,demo:false,isInstagram:true,thumbnail:'./media/instagram/'+post.id+'.webp',videoUrl:instagramPostUrl(post)};
+    return {...post,demo:false,isInstagram:true,thumbnail:'./media/instagram/'+(post.videoSrc?'posters/':'')+post.id+'.webp',videoUrl:instagramPostUrl(post)};
   }
   function makeInstagramEmbed(node,post){
     node.className='ig-embed';
