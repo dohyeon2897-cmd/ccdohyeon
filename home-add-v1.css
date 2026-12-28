@@ -1,0 +1,16 @@
+.ha-bar{position:fixed;z-index:20;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 24px),484px);display:flex;align-items:center;gap:12px;padding:10px 8px 10px 12px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px rgba(35,30,25,.14)}
+.ha-bar img{width:42px;height:42px;border-radius:10px;flex:none}
+.ha-copy{flex:1;min-width:0;font-size:12px;line-height:1.45;color:var(--muted)}
+.ha-copy strong{display:block;font-size:14px;font-weight:650;color:var(--ink);letter-spacing:-.3px}
+.ha-go{flex:none;min-height:38px;padding:8px 14px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.ha-x{flex:none;width:36px;height:44px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+.ha-back{position:fixed;inset:0;z-index:30;background:rgba(25,22,20,.42);display:flex;align-items:flex-end;justify-content:center}
+.ha-sheet{width:100%;max-width:520px;background:var(--paper);border-radius:20px 20px 0 0;padding:26px 22px max(24px,env(safe-area-inset-bottom))}
+.ha-sheet h2{margin:0 0 16px;font-size:19px;font-weight:650;letter-spacing:-.4px;line-height:1.4}
+.ha-sheet ol{list-style:none;margin:0 0 22px;padding:0;counter-reset:n}
+.ha-sheet li{counter-increment:n;display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);font-size:15px;line-height:1.55}
+.ha-sheet li::before{content:counter(n);flex:none;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:13px;font-weight:600;display:grid;place-items:center}
+.ha-sheet small{display:block;font-size:13px;color:var(--muted)}
+.ha-sheet svg{width:19px;height:19px;vertical-align:-4px;margin:0 2px}
+.ha-sheet .ha-go{width:100%;min-height:48px;font-size:15px}
+.ha-bar button:focus-visible,.ha-sheet button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
